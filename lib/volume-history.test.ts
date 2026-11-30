@@ -21,9 +21,9 @@ const NOV9 = Date.parse("2026-11-09T00:00:00.000Z");
 const NOV10 = Date.parse("2026-11-10T00:00:00.000Z");
 const NOV11 = Date.parse("2026-11-11T00:00:00.000Z");
 const NOV12 = Date.parse("2026-11-12T00:00:00.000Z");
-const NOV21 = Date.parse("2026-11-21T00:00:00.000Z");
-const NOV22 = Date.parse("2026-11-22T00:00:00.000Z");
-const NOV23 = Date.parse("2026-11-23T00:00:00.000Z");
+const NOV29 = Date.parse("2026-11-29T00:00:00.000Z");
+const NOV30 = Date.parse("2026-11-30T00:00:00.000Z");
+const DEC1 = Date.parse("2026-12-01T00:00:00.000Z");
 
 const TXFLOW_AFTER_NOV8: Array<[string, number]> = [
   ["2026-11-09", 153554481],
@@ -39,13 +39,21 @@ const TXFLOW_AFTER_NOV8: Array<[string, number]> = [
   ["2026-11-19", 264507974],
   ["2026-11-20", 613106127],
   ["2026-11-21", 452577262],
+  ["2026-11-22", 92436953],
+  ["2026-11-23", 253928303],
+  ["2026-11-24", 91408241],
+  ["2026-11-25", 114342120],
+  ["2026-11-26", 56737695],
+  ["2026-11-27", 83710327],
+  ["2026-11-28", 73971979],
+  ["2026-11-29", 71567869],
 ];
 
 function pull(byDay: Array<[number, number]>, failed = 0, total = 50, error: string | null = null): DayPull {
   return { byDay: new Map(byDay), failed, total, error };
 }
 
-test("DefiLlama seed keeps RISEx through 2026-11-08 and extends Txflow through 2026-11-21", () => {
+test("DefiLlama seed keeps RISEx through 2026-11-08 and extends Txflow through 2026-11-29", () => {
   const rise = seedPoints("risex");
   const tx = seedPoints("txflow");
   assert.equal(rise.length, 222);
@@ -60,17 +68,17 @@ test("DefiLlama seed keeps RISEx through 2026-11-08 and extends Txflow through 2
     rise.slice(-7).reduce((sum, point) => sum + point.v, 0),
     1065659688,
   );
-  assert.equal(tx.length, 241);
+  assert.equal(tx.length, 249);
   assert.equal(tx[0]?.t, Date.parse("2026-03-26T00:00:00.000Z"));
-  assert.equal(tx.at(-1)?.t, NOV21);
-  assert.equal(tx.at(-1)?.v, 452577262);
+  assert.equal(tx.at(-1)?.t, NOV29);
+  assert.equal(tx.at(-1)?.v, 71567869);
   assert.equal(
     tx.reduce((sum, point) => sum + point.v, 0),
-    16616622042,
+    17454725529,
   );
   assert.equal(
     tx.slice(-7).reduce((sum, point) => sum + point.v, 0),
-    2341182308,
+    745666534,
   );
   const txByDay = new Map(tx.map((point) => [point.t, point.v]));
   assert.equal(txByDay.get(NOV8), 146319006);
@@ -83,9 +91,10 @@ test("DefiLlama seed keeps RISEx through 2026-11-08 and extends Txflow through 2
     }
   }
   assert.equal(lastSeedDate(rise), "2026-11-08");
-  assert.equal(lastSeedDate(tx), "2026-11-21");
+  assert.equal(lastSeedDate(tx), "2026-11-29");
   assert.match(volumeNote(lastSeedDate(rise)), /2026-11-08/);
-  assert.match(volumeNote(lastSeedDate(tx)), /2026-11-21/);
+  assert.match(volumeNote(lastSeedDate(tx)), /2026-11-29/);
+  assert.equal(tx.some((point) => point.t === NOV30), false);
   assert.notEqual(volumeNote(lastSeedDate(rise)), volumeNote(lastSeedDate(tx)));
 });
 
@@ -120,7 +129,7 @@ test("on the extract day the seed close is kept and only the open day is fetched
 });
 
 test("a closed day after this venue's seed is stored and the open day is not", async () => {
-  const now = Date.parse("2026-11-23T00:10:00.000Z");
+  const now = Date.parse("2026-12-01T00:10:00.000Z");
   const writes: Array<{ dayStartMs: number; volume: number }> = [];
   const resolved = await resolveVenueVolume({
     seed: seedPoints("txflow"),
@@ -131,20 +140,20 @@ test("a closed day after this venue's seed is stored and the open day is not", a
       return true;
     },
     pull: async () => pull([
-      [NOV21, 1],
-      [NOV22, 80],
-      [NOV23, 5],
+      [NOV29, 1],
+      [NOV30, 80],
+      [DEC1, 5],
     ]),
   });
-  assert.deepEqual(writes, [{ dayStartMs: NOV22, volume: 80 }]);
-  assert.equal(resolved.points.find((point) => point.t === NOV21)?.v, 452577262);
-  assert.equal(resolved.points.find((point) => point.t === NOV22)?.v, 80);
-  assert.equal(resolved.points.find((point) => point.t === NOV23)?.v, 5);
+  assert.deepEqual(writes, [{ dayStartMs: NOV30, volume: 80 }]);
+  assert.equal(resolved.points.find((point) => point.t === NOV29)?.v, 71567869);
+  assert.equal(resolved.points.find((point) => point.t === NOV30)?.v, 80);
+  assert.equal(resolved.points.find((point) => point.t === DEC1)?.v, 5);
   assert.equal(resolved.settled, true);
 });
 
 test("a frozen value cannot replace a seed day, and each venue ends on its own date", async () => {
-  const now = Date.parse("2026-11-22T12:00:00.000Z");
+  const now = Date.parse("2026-11-30T12:00:00.000Z");
   const txReads: number[] = [];
   const tx = await resolveVenueVolume({
     seed: seedPoints("txflow"),
@@ -154,15 +163,15 @@ test("a frozen value cannot replace a seed day, and each venue ends on its own d
       return 1;
     },
     writeFrozen: async () => true,
-    pull: async () => pull([[NOV22, 9]]),
+    pull: async () => pull([[NOV30, 9]]),
   });
   assert.deepEqual(txReads, []);
   assert.deepEqual(closedDaysAfterSeed(seedPoints("txflow"), now), []);
   for (const [day, volume] of TXFLOW_AFTER_NOV8) {
     assert.equal(tx.points.find((point) => point.t === Date.parse(`${day}T00:00:00.000Z`))?.v, volume);
   }
-  assert.equal(tx.points.find((point) => point.t === NOV22)?.v, 9);
-  assert.match(tx.note, /2026-11-21/);
+  assert.equal(tx.points.find((point) => point.t === NOV30)?.v, 9);
+  assert.match(tx.note, /2026-11-29/);
 
   const riseReads: number[] = [];
   const riseWrites: Array<{ dayStartMs: number; volume: number }> = [];
@@ -177,20 +186,20 @@ test("a frozen value cannot replace a seed day, and each venue ends on its own d
       riseWrites.push(...entries);
       return true;
     },
-    pull: async () => pull([[NOV22, 3]]),
+    pull: async () => pull([[NOV30, 3]]),
   });
   const riseClosed = closedDaysAfterSeed(seedPoints("risex"), now);
   assert.deepEqual(riseReads, riseClosed);
   assert.equal(riseClosed[0], NOV9);
-  assert.equal(riseClosed.at(-1), NOV21);
-  assert.equal(riseClosed.length, 13);
+  assert.equal(riseClosed.at(-1), NOV29);
+  assert.equal(riseClosed.length, 21);
   assert.deepEqual(riseWrites, []);
   assert.equal(rise.points.find((point) => point.t === NOV8)?.v, 108423034);
   assert.equal(rise.points.find((point) => point.t === NOV9)?.v, 70);
-  assert.equal(rise.points.find((point) => point.t === NOV21)?.v, 71);
-  assert.equal(rise.points.find((point) => point.t === NOV22)?.v, 3);
+  assert.equal(rise.points.find((point) => point.t === NOV29)?.v, 71);
+  assert.equal(rise.points.find((point) => point.t === NOV30)?.v, 3);
   assert.match(rise.note, /2026-11-08/);
-  assert.equal(rise.note.includes("2026-11-21"), false);
+  assert.equal(rise.note.includes("2026-11-29"), false);
 });
 
 test("a stored close is reused and a partial close is shown but not stored", async () => {
