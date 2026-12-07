@@ -310,9 +310,9 @@ const clientCache = new Map<ChartRange, { at: number; data: ChartsPayload }>();
 const clientJobs = new Map<ChartRange, Promise<ChartsPayload>>();
 const CLIENT_TTL_MS = 60_000;
 const PERSIST_MS = 24 * 60 * 60 * 1000;
-// v4 drops series saved before Txflow's DefiLlama seed ran through 2026-11-29.
-// Those bars were the self-computed freeze for 2026-11-22 through 2026-11-29.
-const STORAGE_KEY = "perps.series.v4";
+// v5 drops series saved before Txflow's DefiLlama seed ran through 2026-12-06.
+// Those bars were the self-computed freeze for 2026-11-30 through 2026-12-06.
+const STORAGE_KEY = "perps.series.v5";
 
 let storeLoaded = false;
 
