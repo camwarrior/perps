@@ -1,7 +1,7 @@
 {
   "source": "defillama",
   "extractedAt": "2026-11-09T06:19:31.740188+00:00",
-  "note": "Daily perp notional volume from public DefiLlama protocol perps chart pages (pageProps.chart). Last point is the last completed UTC day published there. Txflow was extended on 2026-11-30 from https://defillama.com/protocol/perps/txflow through 2026-11-29; days through 2026-11-21 matched the previous extract with no revisions. RISEx stays the 2026-11-09 extract through 2026-11-08. Do not invent values. The open UTC day is not part of the seed.",
+  "note": "Daily perp notional volume from public DefiLlama protocol perps chart pages (pageProps.chart). Last point is the last completed UTC day published there. Txflow was extended on 2026-12-07 from https://defillama.com/protocol/perps/txflow through 2026-12-06; days through 2026-11-29 matched the previous extract with no revisions. RISEx stays the 2026-11-09 extract through 2026-11-08. Do not invent values. The open UTC day is not part of the seed.",
   "venues": {
     "risex": {
       "name": "RISEx",
@@ -1143,23 +1143,23 @@
       "name": "TxFlow Perps",
       "url": "https://defillama.com/protocol/perps/txflow",
       "methodology": "Notional volume of all trades including leverage on the perp exchange",
-      "extendedAt": "2026-11-30T08:03:19Z",
+      "extendedAt": "2026-12-07T02:45:24Z",
       "pageTotals": {
-        "total24h": 71567869,
-        "total7d": 745666534,
-        "total30d": 5685596333,
-        "total1y": 17454725529,
-        "annualized1y": 25586244249.33735,
-        "totalAllTime": 17454725529,
+        "total24h": 123269338,
+        "total7d": 876963929,
+        "total30d": 5467541168,
+        "total1y": 18331689458,
+        "annualized1y": 26136979110.039062,
+        "totalAllTime": 18331689458,
         "methodology": "Notional volume of all trades including leverage on the perp exchange",
         "methodologyURL": "https://github.com/DefiLlama/dimension-adapters/blob/master/dexs/txflow-perps",
         "defaultChartView": "daily",
         "chainBreakdown": {
           "TxFlow": {
-            "total24h": 71567869,
-            "total7d": 745666534,
-            "total30d": 5685596333,
-            "totalAllTime": 17454725529
+            "total24h": 123269338,
+            "total7d": 876963929,
+            "total30d": 5467541168,
+            "totalAllTime": 18331689458
           }
         }
       },
@@ -2408,6 +2408,41 @@
           "date": "2026-11-29",
           "ts": 1795910400000,
           "volumeUsd": 71567869
+        },
+        {
+          "date": "2026-11-30",
+          "ts": 1795996800000,
+          "volumeUsd": 72534522
+        },
+        {
+          "date": "2026-12-01",
+          "ts": 1796083200000,
+          "volumeUsd": 101944517
+        },
+        {
+          "date": "2026-12-02",
+          "ts": 1796169600000,
+          "volumeUsd": 72760729
+        },
+        {
+          "date": "2026-12-03",
+          "ts": 1796256000000,
+          "volumeUsd": 167907113
+        },
+        {
+          "date": "2026-12-04",
+          "ts": 1796342400000,
+          "volumeUsd": 275042391
+        },
+        {
+          "date": "2026-12-05",
+          "ts": 1796428800000,
+          "volumeUsd": 63505319
+        },
+        {
+          "date": "2026-12-06",
+          "ts": 1796515200000,
+          "volumeUsd": 123269338
         }
       ]
     }
