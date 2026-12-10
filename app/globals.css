@@ -11,9 +11,11 @@
   --muted: #a4a8ad;
   --faint: #868b91;
 
-  /* Venue identity: marks only, never text. Validated as a pair on --ground (CVD ΔE ≥ 23). */
+  /* Venue identity: marks only, never text. RISEx and Txflow are a checked pair on --ground (CVD ΔE ≥ 23). */
   --rx: #c9822e;
   --tx: #5b8fdb;
+  /* Vanta. A violet mark, kept off the amber, blue, up and down hues. */
+  --va: #c47ad4;
 
   /* Direction, always with its sign */
   --up: #7fd8ae;
@@ -140,6 +142,10 @@ ul {
 
 .swatch.tx {
   background: var(--tx);
+}
+
+.swatch.va {
+  background: var(--va);
 }
 
 /* Shell */
@@ -769,6 +775,10 @@ ul {
   fill: var(--tx);
 }
 
+.bar-va {
+  fill: var(--va);
+}
+
 .line-rx,
 .line-tx {
   fill: none;
@@ -797,7 +807,8 @@ ul {
 }
 
 /* The UTC day still running: same hue, lighter, so it reads as provisional. */
-.open-day path {
+.open-day path,
+path.open-day {
   fill-opacity: 0.45;
 }
 
@@ -861,6 +872,92 @@ details.chart-note summary {
 .data-table th:first-child,
 .data-table td:first-child {
   text-align: left;
+}
+
+.data-table.strong td {
+  color: var(--ink);
+}
+
+.panel-head h2 .swatch {
+  margin-right: 8px;
+  vertical-align: -1px;
+}
+
+.panel-meta .dot {
+  display: inline-block;
+  margin-left: 8px;
+  vertical-align: middle;
+}
+
+.vanta-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
+  gap: 18px 20px;
+  margin: 18px 0 0;
+}
+
+.vanta-stat dt {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.vanta-stat dd {
+  margin: 2px 0 0;
+  font-size: 22px;
+  font-weight: 600;
+  font-stretch: 105%;
+  letter-spacing: -0.02em;
+}
+
+.vanta-detail {
+  margin-top: 2px;
+  color: var(--faint);
+  font-size: 12px;
+}
+
+.vanta-oi,
+.vanta-block {
+  margin-top: 28px;
+}
+
+.vanta-oi h3,
+.vanta-block h3 {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.vanta-cards {
+  display: none;
+}
+
+.vanta-card-title {
+  font-weight: 600;
+}
+
+.vanta-cards li {
+  padding: 12px 0;
+  border-bottom: 1px solid var(--rule-soft);
+}
+
+.vanta-cards dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 16px;
+  margin-top: 8px;
+}
+
+.vanta-cards dt {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.vanta-cards dd {
+  margin: 0;
+}
+
+.vanta-oi p {
+  margin-top: 6px;
+  max-width: 62ch;
 }
 
 /* Wallet */
@@ -1186,6 +1283,14 @@ details.chart-note summary {
 
   .chart-body svg {
     height: 180px;
+  }
+
+  .vanta-wide {
+    display: none;
+  }
+
+  .vanta-cards {
+    display: block;
   }
 }
 

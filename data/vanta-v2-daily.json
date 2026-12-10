@@ -1,0 +1,22 @@
+{
+  "builder": "VantaDEX",
+  "address": "0x42997D96976BAD01c160dA34e87b34bB4EeC6389",
+  "seasonStart": "20261208",
+  "note": "Días UTC cerrados de Vanta V2 leídos del tablero público de Aster Code. La serie en vivo los reemplaza. No incluye V1 ni días anteriores al 8 dic 2026.",
+  "days": [
+    {
+      "date": "20261208",
+      "volumeUsd": 264240.15029216,
+      "feesUsd": 29.451784,
+      "allBuildersVolumeUsd": 43419066.55524898,
+      "asterVolumeUsd": 3881811623.289304
+    },
+    {
+      "date": "20261209",
+      "volumeUsd": 13875389.32784398,
+      "feesUsd": 1791.763319,
+      "allBuildersVolumeUsd": 119293258.84307103,
+      "asterVolumeUsd": 5317277513.025789
+    }
+  ]
+}

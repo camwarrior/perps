@@ -14,8 +14,8 @@ const archivo = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Perps, RISEx y Txflow",
-  description: "Métricas en vivo de perpetuos en RISEx y Txflow.",
+  title: "Perps, RISEx, Txflow y Vanta",
+  description: "Métricas en vivo de perpetuos en RISEx, Txflow y Vanta V2.",
   robots: {
     index: false,
     follow: false,

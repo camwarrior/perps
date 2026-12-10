@@ -22,7 +22,7 @@ export function TerminalSkeleton() {
       <header className="top">
         <div className="brand">
           <h1 className="wordmark">Perps</h1>
-          <p className="brand-sub">RISEx y Txflow en mainnet, solo lectura</p>
+          <p className="brand-sub">RISEx, Txflow y Vanta V2, solo lectura</p>
         </div>
         <p className="top-meta">
           <span className="dot off" aria-hidden="true" />

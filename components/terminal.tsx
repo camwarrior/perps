@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react"
 
 import { CompareTable } from "@/components/compare-table";
 import { MarketsTable } from "@/components/markets-table";
+import { prefetchVanta, VantaPanel } from "@/components/vanta-panel";
 import { prefetchCharts, VenueCharts } from "@/components/venue-charts";
 import { Versus } from "@/components/versus";
 import { WalletWeek } from "@/components/wallet-week";
@@ -24,12 +25,13 @@ import type { Snapshot, VenueId } from "@/lib/types";
 
 const TOP = 15;
 
-type View = "book" | "compare" | "series" | "wallet";
+type View = "book" | "compare" | "series" | "vanta" | "wallet";
 
 const VIEWS: Array<{ id: View; label: string }> = [
   { id: "book", label: "Libro" },
   { id: "compare", label: "Comparar" },
   { id: "series", label: "Series" },
+  { id: "vanta", label: "Vanta" },
   { id: "wallet", label: "Wallet" },
 ];
 
@@ -70,7 +72,7 @@ function Book({ initial }: { initial: Snapshot }) {
   const [pollError, setPollError] = useState<string | null>(null);
   const [view, setView] = useState<View>("book");
   // Series and Wallet stay mounted after the first open so a drawn chart or a wallet result is not thrown away.
-  const [opened, setOpened] = useState({ series: false, wallet: false });
+  const [opened, setOpened] = useState({ series: false, vanta: false, wallet: false });
   const [venue, setVenue] = useState<VenueId>("risex");
   const [showAll, setShowAll] = useState(false);
   const [query, setQuery] = useState("");
@@ -201,11 +203,12 @@ function Book({ initial }: { initial: Snapshot }) {
   // 1S is already requested when the charts module loads. This covers a later mount of the book.
   useEffect(() => {
     prefetchCharts();
+    prefetchVanta();
   }, []);
 
   const showView = (next: View) => {
     setView(next);
-    if (next === "series" || next === "wallet") {
+    if (next === "series" || next === "vanta" || next === "wallet") {
       setOpened((current) => (current[next] ? current : { ...current, [next]: true }));
     }
   };
@@ -232,7 +235,7 @@ function Book({ initial }: { initial: Snapshot }) {
       <header className="top">
         <div className="brand">
           <h1 className="wordmark">Perps</h1>
-          <p className="brand-sub">RISEx y Txflow en mainnet, solo lectura</p>
+          <p className="brand-sub">RISEx, Txflow y Vanta V2, solo lectura</p>
         </div>
         <Clock generatedAt={snapshot.generatedAt} live={live} paused={paused} />
       </header>
@@ -351,6 +354,11 @@ function Book({ initial }: { initial: Snapshot }) {
       {opened.series ? (
         <div role="tabpanel" id="panel-series" aria-labelledby="tab-series" hidden={view !== "series"}>
           <VenueCharts active={view === "series"} />
+        </div>
+      ) : null}
+      {opened.vanta ? (
+        <div role="tabpanel" id="panel-vanta" aria-labelledby="tab-vanta" hidden={view !== "vanta"}>
+          <VantaPanel active={view === "vanta"} />
         </div>
       ) : null}
       {opened.wallet ? (
