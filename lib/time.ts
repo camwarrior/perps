@@ -27,6 +27,24 @@ export function formatAgo(from: number, now: number): string {
   return `hace ${hours} h ${minutes % 60} min`;
 }
 
+const santiagoStamp = new Intl.DateTimeFormat("es-CL", {
+  timeZone: ZONE,
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
+/** "10 dic 2026, 04:14", the date and minute in Santiago. */
+export function formatSantiagoStamp(ms: number): string {
+  const parts = santiagoStamp.formatToParts(new Date(ms));
+  const pick = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((part) => part.type === type)?.value?.replaceAll(".", "") ?? "";
+  return `${pick("day")} ${pick("month")} ${pick("year")}, ${pick("hour")}:${pick("minute")}`;
+}
+
 /** "04:08:32", the wall clock in Santiago, for the header. */
 export function formatSantiagoClock(ms: number): string {
   const parts = santiagoClock.formatToParts(new Date(ms));

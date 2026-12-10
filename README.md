@@ -1,12 +1,12 @@
 # PERPS
 
-Libro de métricas en vivo para perpetuos de RISEx (rise.trade) y Txflow. Solo lectura: no opera, no conecta wallet y no usa secretos.
+Libro de métricas en vivo para perpetuos de RISEx (rise.trade), Txflow y Vanta V2. Solo lectura: no opera, no conecta wallet y no usa secretos.
 
 La interfaz está en español (Chile). Los números van en formato de mesa (agrupación con coma, decimales con punto) y la hora en `America/Santiago`.
 
 ## Diseño
 
-Fondo pizarra, una sola familia (Archivo, autoalojada con su eje de ancho), y dos colores de identidad que solo marcan venue: ámbar para RISEx y azul para Txflow, validados como par para daltonismo. Arriba, RISEx contra Txflow con una barra dividida por métrica. Debajo, cuatro pestañas: Libro (un venue a la vez), Comparar (mismo símbolo en ambos), Series y Wallet. En el teléfono el libro es una lista de dos líneas por mercado y la página no tiene scroll lateral.
+Fondo pizarra, una sola familia (Archivo, autoalojada con su eje de ancho), y colores de identidad que solo marcan venue: ámbar para RISEx, azul para Txflow y violeta para Vanta. Ámbar y azul están validados como par para daltonismo. Arriba, RISEx contra Txflow con una barra dividida por métrica. Debajo, cinco pestañas: Libro (un venue a la vez), Comparar (mismo símbolo en ambos), Series, Vanta y Wallet. En el teléfono el libro es una lista de dos líneas por mercado y la página no tiene scroll lateral.
 
 ## Correr en local
 
@@ -47,6 +47,20 @@ La pestaña Series muestra dos gráficos: volumen diario y OI al cierre diario, 
 Todas las temporalidades usan días UTC. El notional diario de DefiLlama está en `data/defillama-volume-history.json`, en USDC y sin duplicar. Cada venue tiene su propio corte: Txflow hasta el 2026-12-06 y RISEx hasta el 2026-11-08. Esos días se muestran tal como los publicó DefiLlama. Cada día UTC que ya cerró después del corte de ese venue se calcula una vez con todos los mercados (RISEx: `trading-view-data`, volumen base × cierre; Txflow: `candleSnapshot` de cada perp, sin tope) y queda guardado. El día en curso se calcula igual, en vivo, y no se guarda como cierre. El OI no cambia. Al pasar el mouse, cada barra muestra su marca de tiempo y su valor.
 
 El OI histórico no lo publica el venue. Los gráficos usan el diario de DefiLlama (`overview/open-interest`) multiplicado por 2, en USD, para la convención de dos lados (largo + corto) que publican el tablero y Dune. DefiLlama guarda la mitad. Es un cierre diario UTC, no el OI en vivo. Si una ventana no tiene puntos, el recuadro queda vacío con la razón.
+
+## Vanta V2
+
+La pestaña Vanta muestra solo Vanta Exchange V2, el builder Aster Code `VantaDEX` (`0x42997D96976BAD01c160dA34e87b34bB4EeC6389`), desde el 8 dic 2026 00:00 UTC. Ese instante es el lanzamiento de V2 y el inicio de Frontier Season. No se muestra V1 ni otro builder que se llame Vanta.
+
+El navegador pide `GET /api/vanta`. El servidor lee, sin llave, el tablero público de Aster:
+
+- `timeSeries/volume` y `timeSeries/fees`: volumen y comisiones diarias del builder. La respuesta trae `week`, `month` y `season`; cada ventana lista solo los builders de mayor volumen. Se usa el dato de VantaDEX y, si un día ya no viene, el último valor guardado.
+- `timeSeries/volumeAndTraders`: volumen de todos los builders y volumen total de Aster, por día, para el reparto.
+- `stats/stats`: volumen, comisiones, trades, traders y puesto del builder. Es el acumulado que publica Aster, sin corte por temporada.
+
+Los días llegan como `yyyymmdd` sin zona y se tratan como días UTC. El volumen se rotula notional USD. Aster no documenta si ese volumen es de un solo lado o de taker más maker. Las épocas duran 7 días desde el 8 dic 2026 00:00 UTC: la época 1 va de esa hora al 15 dic 2026 00:00 UTC y no incluye el día 15.
+
+No hay interés abierto de Vanta en esas rutas. La pestaña dice que no está disponible y no lo estima. Los días cerrados se guardan en Runtime Cache para cuando salgan de la ventana de Aster. `data/vanta-v2-daily.json` cubre el 8 y el 9 dic 2026 si la lectura en vivo no los trae. Una lectura sana queda en caché una hora. Con la pestaña abierta el navegador vuelve a pedir `/api/vanta` cada hora, así un día UTC recién cerrado entra en cuanto Aster lo publica y vence esa hora. Aster no publica volumen intradía. Si la lectura falla, se reintenta enseguida y se sigue mostrando la última buena.
 
 ## Wallet en la semana UTC
 
