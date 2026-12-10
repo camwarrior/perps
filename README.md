@@ -60,7 +60,7 @@ El navegador pide `GET /api/vanta`. El servidor lee, sin llave, el tablero públ
 
 Los días llegan como `yyyymmdd` sin zona y se tratan como días UTC. El volumen se rotula notional USD. Aster no documenta si ese volumen es de un solo lado o de taker más maker. Las épocas duran 7 días desde el 8 dic 2026 00:00 UTC: la época 1 va de esa hora al 15 dic 2026 00:00 UTC y no incluye el día 15.
 
-No hay interés abierto de Vanta en esas rutas. La pestaña dice que no está disponible y no lo estima. Los días cerrados se guardan en Runtime Cache para cuando salgan de la ventana de Aster. `data/vanta-v2-daily.json` cubre el 8 y el 9 dic 2026 si la lectura en vivo no los trae. Una lectura sana se cachea cerca de un minuto; si Aster falla, se reintenta enseguida y se sigue mostrando la última lectura buena.
+No hay interés abierto de Vanta en esas rutas. La pestaña dice que no está disponible y no lo estima. Los días cerrados se guardan en Runtime Cache para cuando salgan de la ventana de Aster. `data/vanta-v2-daily.json` cubre el 8 y el 9 dic 2026 si la lectura en vivo no los trae. Una lectura sana queda en caché una hora. Con la pestaña abierta el navegador vuelve a pedir `/api/vanta` cada hora, así un día UTC recién cerrado entra en cuanto Aster lo publica y vence esa hora. Aster no publica volumen intradía. Si la lectura falla, se reintenta enseguida y se sigue mostrando la última buena.
 
 ## Wallet en la semana UTC
 

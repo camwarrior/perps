@@ -13,6 +13,7 @@ import {
   readBuilderStats,
   readNamedSeries,
   SEASON_START_MS,
+  ASTER_CLOSED_DAY_NOTE,
   vantaResponseCache,
   yyyymmddToUtcMs,
   type BuilderRow,
@@ -177,9 +178,12 @@ test("season view drops days before 8 Dec and does not invent open interest", ()
   assert.equal(view.epochs[0]?.volumeUsd, 1264);
   assert.equal(view.toFreeze?.some((day) => day.date === "20261210"), false);
   assert.equal(view.toFreeze?.some((day) => day.date === DEC9), true);
+  assert.equal(view.latestDay, DEC9);
+  assert.equal(ASTER_CLOSED_DAY_NOTE, "Aster publica el volumen por día UTC cerrado; no hay datos intradía públicos");
   assert.match(view.notes.join(" "), /taker más maker/);
   assert.match(view.notes.join(" "), /días UTC/);
-  assert.equal(vantaResponseCache(view).cdn.includes("max-age=60"), true);
+  assert.equal(vantaResponseCache(view).cdn.includes("s-maxage=3600"), true);
+  assert.equal(vantaResponseCache(view).browser.includes("s-maxage=3600"), true);
 });
 
 test("a closed epoch ends before 15 Dec and the next one starts that midnight", () => {

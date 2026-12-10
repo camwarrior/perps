@@ -12,6 +12,13 @@ export const BUILDER_ADDRESS = "0x42997D96976BAD01c160dA34e87b34bB4EeC6389";
 
 export const OI_UNAVAILABLE = "OI no disponible públicamente para Vanta V2";
 
+/** Aster publishes closed UTC days only. A healthy read is reused for about an hour. */
+export const VANTA_REFRESH_MS = 60 * 60 * 1000;
+export const VANTA_REFRESH_SECONDS = VANTA_REFRESH_MS / 1000;
+
+export const ASTER_CLOSED_DAY_NOTE =
+  "Aster publica el volumen por día UTC cerrado; no hay datos intradía públicos";
+
 export const VANTA_SOURCE =
   "Aster Code · timeSeries/volume, timeSeries/fees, timeSeries/volumeAndTraders, stats/stats";
 
@@ -111,6 +118,8 @@ export type VantaPayload = {
   buildersShare: VolumeShare | null;
   asterShare: VolumeShare | null;
   epochs: VantaEpoch[];
+  /** Newest yyyymmdd with a volume or fee in the season window. Null when Aster has not published one. */
+  latestDay: string | null;
   oi: null;
   oiNote: typeof OI_UNAVAILABLE;
   upstream: VantaUpstream;
@@ -527,6 +536,12 @@ export function assembleVanta(input: VantaInputs): VantaPayload {
     }
   }
 
+  let latestDay: string | null = null;
+  for (const day of days) {
+    if (day.volumeUsd == null && day.feesUsd == null) continue;
+    if (latestDay == null || day.date > latestDay) latestDay = day.date;
+  }
+
   const publishedVolumeUsd = builder ? builder.volume : null;
   const publishedFeesUsd = builder ? builder.fees : null;
   const traders = builder ? builder.traders : null;
@@ -554,6 +569,7 @@ export function assembleVanta(input: VantaInputs): VantaPayload {
     buildersShare: shareOf(days, "allBuildersVolumeUsd"),
     asterShare: shareOf(days, "asterVolumeUsd"),
     epochs,
+    latestDay,
     oi: null,
     oiNote: OI_UNAVAILABLE,
     upstream,
@@ -568,8 +584,8 @@ function ymd(ms: number): string {
   return `${date.getUTCFullYear()}${month}${day}`;
 }
 
-const LONG_BROWSER = "public, max-age=30, s-maxage=60, stale-while-revalidate=300";
-const LONG_CDN = "public, max-age=60, s-maxage=60, stale-while-revalidate=300";
+const LONG_BROWSER = `public, max-age=0, s-maxage=${VANTA_REFRESH_SECONDS}, stale-while-revalidate=60`;
+const LONG_CDN = `public, s-maxage=${VANTA_REFRESH_SECONDS}, stale-while-revalidate=60`;
 const SHORT_BROWSER = "public, max-age=0, s-maxage=10, stale-while-revalidate=30";
 const SHORT_CDN = "public, max-age=10, s-maxage=10, stale-while-revalidate=30";
 

@@ -13,6 +13,7 @@ import {
   readBuilderStats,
   readNamedSeries,
   SEASON_START,
+  VANTA_REFRESH_MS,
   type NamedSeries,
   type StatsSeries,
   type TotalsSeries,
@@ -35,7 +36,7 @@ const ASTER_HEADERS = {
   origin: "https://www.asterdex.com",
 };
 
-const READY_TTL_MS = 45_000;
+const READY_TTL_MS = VANTA_REFRESH_MS;
 const RETRY_TTL_MS = 8_000;
 const STALE_MS = 6 * 60 * 60 * 1000;
 const FROZEN_TTL_SECONDS = 60 * 60 * 24 * 365;

@@ -3,13 +3,15 @@
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
 
 import { formatCompact, formatFull } from "@/lib/format";
-import { useNow } from "@/lib/now";
-import { formatAgo, formatSantiago } from "@/lib/time";
+import { formatSantiagoStamp } from "@/lib/time";
 import {
+  ASTER_CLOSED_DAY_NOTE,
   BUILDER_ADDRESS,
   BUILDER_NAME,
   epochIndex,
   OI_UNAVAILABLE,
+  VANTA_REFRESH_MS,
+  yyyymmddToUtcMs,
   type VantaDay,
   type VantaPayload,
   type VolumeShare,
@@ -27,7 +29,7 @@ const USD_GROUPED = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 })
 const USD_CENTS = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const USD_MONEY = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-const CLIENT_TTL_MS = 60_000;
+const CLIENT_TTL_MS = VANTA_REFRESH_MS;
 const MARGIN = { top: 10, right: 8, bottom: 26, left: 56 };
 
 let clientCache: { at: number; data: VantaPayload } | null = null;
@@ -58,7 +60,7 @@ function isVantaPayload(value: unknown): value is VantaPayload {
 
 function loadVanta(): Promise<VantaPayload> {
   if (clientJob) return clientJob;
-  clientJob = fetch("/api/vanta")
+  clientJob = fetch("/api/vanta", { cache: "no-store" })
     .then(async (response) => {
       if (!response.ok) throw new Error("HTTP");
       const body: unknown = await response.json();
@@ -77,7 +79,9 @@ function cachedVanta(): VantaPayload | null {
 }
 
 function freshVanta(): boolean {
-  return clientCache != null && Date.now() - clientCache.at < CLIENT_TTL_MS;
+  if (!clientCache) return false;
+  // Age is the server read, so a payload that sat in a cache is not treated as new.
+  return Date.now() - clientCache.data.generatedAt < CLIENT_TTL_MS;
 }
 
 export function prefetchVanta(): void {
@@ -88,6 +92,12 @@ export function prefetchVanta(): void {
 }
 
 if (typeof window !== "undefined") prefetchVanta();
+
+function formatAsterDay(date: string | null): string {
+  if (!date) return "—";
+  const ms = yyyymmddToUtcMs(date);
+  return ms == null ? date : `${formatDayLong(ms)} UTC`;
+}
 
 function formatDayLong(ms: number): string {
   return DAY_LONG.format(new Date(ms)).replaceAll(".", "");
@@ -147,15 +157,6 @@ function useSize<T extends Element>() {
 function columnPath(x: number, y: number, w: number, h: number): string {
   const r = Math.min(4, w / 2, h);
   return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`;
-}
-
-function ReadAge({ at }: { at: number }) {
-  const now = useNow();
-  return (
-    <span title={formatSantiago(at)}>
-      Leído <time dateTime={new Date(at).toISOString()}>{formatAgo(at, now)}</time>
-    </span>
-  );
 }
 
 function Stat({ label, value, title, detail }: { label: string; value: string | null; title?: string; detail?: string }) {
@@ -349,7 +350,7 @@ export function VantaPanel({ active }: { active: boolean }) {
       if (!document.hidden) pull(true);
     }, CLIENT_TTL_MS);
     const onVisibility = () => {
-      if (!document.hidden) pull(true);
+      if (!document.hidden) pull(false);
     };
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
@@ -372,15 +373,21 @@ export function VantaPanel({ active }: { active: boolean }) {
           <span className="num" title={BUILDER_ADDRESS}>
             {shortAddress(BUILDER_ADDRESS)}
           </span>
-          {data ? (
-            <>
-              {" "}
-              · <ReadAge at={data.generatedAt} />
-            </>
-          ) : null}
           {live ? <span className="dot" aria-hidden="true" /> : null}
         </p>
       </div>
+      {data ? (
+        <div className="vanta-fresh">
+          <p>
+            Último día de Aster: {formatAsterDay(data.latestDay)}
+            {" · "}
+            Última lectura:{" "}
+            <time dateTime={new Date(data.generatedAt).toISOString()}>{formatSantiagoStamp(data.generatedAt)}</time>
+            , hora de Santiago.
+          </p>
+          <p>{ASTER_CLOSED_DAY_NOTE}</p>
+        </div>
+      ) : null}
 
       {data?.error ? (
         <p className="banner" role="status">
